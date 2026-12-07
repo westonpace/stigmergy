@@ -212,12 +212,70 @@ loop is **alive and stalled** rather than dead. Append a line when:
 - the colony's state changes — a gate answered, a PR opened, a queue emptied;
 - the loop stops, for `hold` or for repeated failure; and
 - otherwise, **once per heartbeat interval** (`COLONY.md`, default six hours),
-  one line saying what each check found, how long the colony has been idle, and
-  the unchanged asks — the specific human actions that would unstick it.
+  what each check found, how long the colony has been idle, and the unchanged
+  asks — the specific human actions that would unstick it. A heartbeat usually
+  edits the previous one rather than appending; see below.
 
 Idle passes in between leave no trace in the repo. They are visible in the
 dispatcher's own window, which is the right place for them, because a human who
 wants that detail is already looking at the tab.
+
+### The heartbeat is one comment, edited
+
+A heartbeat every six hours is still four comments a day saying the same thing.
+So a heartbeat does not always append: **if the last comment on the loop-control
+issue is a heartbeat you wrote, edit it in place instead.**
+
+Mark your heartbeats so you can recognise one:
+
+```
+<!-- stigmergy:heartbeat -->
+```
+
+The marker is invisible in rendered markdown and unambiguous to match on. Find
+the last comment and decide:
+
+```sh
+COUNT=$(gh api "repos/$O/$R/issues/$N" --jq '.comments')
+PAGE=$(( COUNT > 0 ? (COUNT + 99) / 100 : 1 ))     # no comments yet: just append
+LAST=$(gh api -X GET "repos/$O/$R/issues/$N/comments?per_page=100&page=$PAGE" --jq '.[-1]')
+```
+
+Edit it only if **both** are true: its body carries the marker, and its
+`user.login` is yours (`gh api user --jq .login`). Otherwise append a new one.
+
+```sh
+gh api -X PATCH "repos/$O/$R/issues/comments/$(jq -r .id <<<"$LAST")" -f body="$BODY"
+```
+
+An edited heartbeat must not lose what an appended one would have said, so carry
+the span, not just the moment:
+
+```markdown
+<!-- stigmergy:heartbeat -->
+**Idle since 2026-12-04 09:12Z** — 3d 4h, 412 passes, last checked 2026-12-07 13:20Z.
+
+Curator: no gate answered since #14. Triage: 2 open PRs, both green, no
+unresolved threads. Builder: queue empty but for #17 and #22, both `gate:human`.
+
+Unchanged asks:
+- #17 — decide whether the v2 manifest keeps the legacy offset field.
+- #22 — confirm the benchmark box is free next week.
+```
+
+This gives the rule its own invariant, which is what makes it safe: **the last
+comment is a heartbeat exactly when the colony has been idle since that comment
+was first written.** Anything else — a worker fired, a PR opened, a human
+replying — appends, so the next heartbeat necessarily starts a fresh comment and
+the old one freezes as the record of that idle stretch. You never edit history;
+you only ever extend the present one.
+
+One consequence worth knowing: an edit sends no notification. Only the first
+heartbeat of an idle stretch reaches anyone watching the issue, and the hours
+after it accumulate silently in the same comment. That is the right trade for a
+colony with nothing to report, and it is the reason the asks must stay in the
+body — a human who comes looking needs them there, because nothing will have
+come to them.
 
 ## Stopping it
 

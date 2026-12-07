@@ -93,9 +93,11 @@ Read references/cloud-environment.md first — GraphQL is blocked here.
 ## Logging
 
 Every dispatcher pass that *changes something* appends a line to the loop-control
-issue. Passes that find nothing are logged on a heartbeat rather than every time
-— see `references/rex.md`, which gives the intervals and the reasoning. Under
-hourly scheduled routines, every run logs, including runs that fire nothing.
+issue. Passes that find nothing are logged on a heartbeat rather than every time,
+and consecutive heartbeats edit one comment rather than piling up — see
+`references/rex.md`, which gives the intervals, the marker and the reasoning.
+Under hourly scheduled routines, every run logs, including runs that fire
+nothing.
 
 Record what each check found, not just the verdict. "State identical to the last
 run" is a different and more useful fact than silence, and a human scanning the
