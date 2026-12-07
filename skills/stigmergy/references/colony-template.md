@@ -58,12 +58,24 @@ In addition to the skill's triggers:
 
 - <effort-specific decisions that need a human>
 
-## Routines
+## The loop
 
-| Routine | ID | Schedule | Environment | Model |
-|---|---|---|---|---|
-| dispatcher | `<id>` | `<cron>` | `<env>` | `<model>` |
-| worker | `<id>` | fired on demand | `<env>` | `<model>` |
+Running on **rex**, as a live dispatcher window. See `references/rex.md`.
 
-Managed at <https://claude.ai/code/routines>.
+| | |
+|---|---|
+| Rex session label | `colony: <effort>` |
+| Rex server | local, or a host label from `rex hosts` |
+| Worker working directory | `<absolute path to the coordination repo clone>` |
+| Target repo clone | `<absolute path, or "the worker clones it">` |
+| Worker command | `claude --dangerously-skip-permissions -p "$PROMPT"` |
+| Max workers at once | 1 |
+| Poll interval, idle | 10m |
+| Heartbeat log interval | 6h |
+| Worker wait bound | 45m |
+| Consecutive failures before stopping | 3 |
+| Finished worker windows kept | 3 |
+
+Start it by hand: `rex new "colony: <effort>" --cwd <working directory>`, then
+`/stigmergy <owner>/<repo>` in that window.
 ```

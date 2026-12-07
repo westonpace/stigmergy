@@ -28,9 +28,14 @@ A session takes exactly one role per run — **Curator** (owns the plan), **Tria
 (owns every open PR), or **Builder** (opens new work) — and the role decides what
 it may touch. The boundaries are what keep two sessions off one branch.
 
-Unattended, a colony is driven by two scheduled routines: a cheap hourly
-**dispatcher** that only asks *is there work?*, and an expensive **worker** it
-fires when the answer is yes. An idle week costs almost nothing.
+A colony is driven by a cheap **dispatcher** that only asks *is there work?* and
+an expensive **worker** it fires when the answer is yes. An idle week costs
+almost nothing.
+
+By default the loop lives in a [rex](https://www.superlogical.com/rex/docs/what-is-rex)
+session on a machine of yours. You open the session and start the dispatcher in
+its first window; it stays there deciding, and each worker it fires is another
+window beside it, which you can watch, scroll back through, or take over.
 
 ## Install
 
@@ -55,9 +60,12 @@ Take one turn at a colony:
 
 Or run it with no argument from inside a clone of the coordination repo.
 
+Run the same command inside a rex terminal and it takes over that window as the
+colony's dispatcher instead, looping until you stop it.
+
 To found a new colony, point the command at a repo with no `COLONY.md` and it
 will offer to set one up: plan documents, labels, the loop-control issue, and the
-two routines.
+loop itself.
 
 ## What's in here
 
@@ -65,7 +73,8 @@ two routines.
 |---|---|
 | `skills/stigmergy/SKILL.md` | The protocol: the one rule, the roles, claiming, the hard rules |
 | `skills/stigmergy/references/roles.md` | Full definition of Curator, Triage, Builder |
-| `skills/stigmergy/references/dispatcher.md` | The two-routine design and the dispatcher's decision procedure |
+| `skills/stigmergy/references/dispatcher.md` | The dispatcher/worker split and the decision procedure |
+| `skills/stigmergy/references/rex.md` | Running the loop on rex: the dispatcher's pass, firing a worker, stopping |
 | `skills/stigmergy/references/setup.md` | Founding a colony |
 | `skills/stigmergy/references/colony-template.md` | The `COLONY.md` template |
 | `commands/stigmergy.md` | `/stigmergy` |

@@ -57,7 +57,7 @@ Add whatever stage and kind labels the effort needs, and record them in
 Open issue #1, titled **Loop control**, labelled `loop-control`. It is two
 things at once:
 
-- the kill switch — add `hold` to it and both routines stop;
+- the kill switch — add `hold` to it and the loop stops;
 - the run log — every run appends one line, including runs that do nothing.
 
 Pin it.
@@ -69,19 +69,38 @@ files it expects to touch, and says how to tell it is done. Label anything that
 needs a human decision `gate:human` from the start — an unasked question
 surfaces later as a wrong PR.
 
-## 7. The routines
+## 7. The loop
 
-Create the dispatcher and the worker as described in `dispatcher.md`, with the
-prompts given there. Record their IDs, schedules and environments in
-`COLONY.md`, so a human reading the repo knows what is running without leaving
-it.
+Decide where it runs and write that into `COLONY.md` — the shapes are in
+`dispatcher.md`. On rex, which is the default, there is nothing to create: the
+loop is a session you open when you want it running.
 
-Give the dispatcher the cheaper model and the smaller environment. It is making
+On the machine that will host it, once:
+
+```bash
+rex skill setup     # teach the agent the rex CLI; see rex.md
+```
+
+Clone the coordination repo there, fill in the working directory and the
+intervals in `COLONY.md`, and give the dispatcher the cheaper model. It is making
 one decision from a handful of API calls, not building anything.
 
 ## 8. First run
 
-Fire the dispatcher by hand and read its log line. It should either name the work
-it found or say precisely why there is none. If it says something vague, the
+Start the loop:
+
+```bash
+rex new "colony: <effort>" --cwd <working directory>
+```
+
+Then, in that window, `/stigmergy <owner>/<repo>`.
+
+Watch the first pass. It should either name the work it found and open a worker
+window, or say precisely why there is none. If it says something vague, the
 colony's state is not legible yet — fix the issues or `COLONY.md`, not the
 prompt.
+
+Let the first worker finish before you walk away. The things that go wrong on run
+one are a wrong working directory, a `gh` that is not authenticated on that box,
+and a target repo the worker cannot push to — all three are obvious in the worker
+window and invisible in the issue log.

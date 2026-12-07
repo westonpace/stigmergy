@@ -1,6 +1,6 @@
 ---
 name: stigmergy
-description: Run a long-lived, repo-driven agent loop — a "colony" — in which short-lived sessions take turns at a GitHub coordination repo and coordinate only through it (issues, labels, assignments, committed plan documents) rather than by talking to each other. Use when taking a turn at a coordination repo that has a COLONY.md, when a scheduled dispatcher or worker routine wakes up asking "is there work?", when triaging, building or curating for such an effort, or when setting up a new colony.
+description: Run a long-lived, repo-driven agent loop — a "colony" — in which short-lived sessions take turns at a GitHub coordination repo and coordinate only through it (issues, labels, assignments, committed plan documents) rather than by talking to each other. Use when taking a turn at a coordination repo that has a COLONY.md, when running the dispatcher loop that asks "is there work?" and fires workers, when triaging, building or curating for such an effort, or when setting up a new colony.
 ---
 
 # Stigmergy
@@ -121,19 +121,31 @@ where the next run will see it:
    each role found and why it had nothing to do, and end with what a human could
    do to unstick it.
 
-## Running the loop unattended
+This is how a **role** run ends. A dispatcher takes no role and logs on a
+different rhythm; see `references/dispatcher.md`.
 
-A colony is usually driven by two scheduled routines: a cheap **dispatcher** that
-only asks "is there work?", and an expensive **worker** that it fires when the
-answer is yes. See `references/dispatcher.md` for the design, the dispatcher's
-decision procedure, and how to stop the loop.
+## Running the loop
+
+A colony is driven by two kinds of run: a cheap **dispatcher** that only asks "is
+there work?", and an expensive **worker** that it fires when the answer is yes.
+The dispatcher takes no role and touches nothing; it decides, and the worker it
+fires decides which role to take.
+
+By default both run on [rex](https://www.superlogical.com/rex/docs/what-is-rex):
+a human opens a rex session and starts the dispatcher in its first window, where
+it loops until told to stop, and every worker it fires is another window in that
+same session. Read `references/rex.md` before running or wiring up that loop.
+
+See `references/dispatcher.md` for the decision procedure, the prompts, and how
+to stop the loop whichever shape it is running in.
 
 ## Reference files
 
 | File | Read it when |
 |---|---|
 | `references/roles.md` | before acting in any role |
-| `references/cloud-environment.md` | running inside a scheduled cloud routine — **read it first**, GraphQL is blocked there and `gh` porcelain fails with 403 |
-| `references/dispatcher.md` | running as a dispatcher, or wiring up the routines |
+| `references/rex.md` | running the loop on rex — **read it first**, it owns the dispatcher's pass, firing a worker, and stopping |
+| `references/dispatcher.md` | running as a dispatcher in any shape: the decision procedure and the prompts |
+| `references/cloud-environment.md` | running inside a scheduled cloud routine instead — GraphQL is blocked there and `gh` porcelain fails with 403 |
 | `references/setup.md` | founding a new colony |
 | `references/colony-template.md` | writing a `COLONY.md` |

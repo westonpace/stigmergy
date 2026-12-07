@@ -1,5 +1,9 @@
 # Running in a cloud routine environment
 
+**This is about the scheduled-routine shape only.** If the loop is running on
+rex on a machine of yours — the default — none of it applies: read
+`references/rex.md` instead, and use `gh` normally.
+
 A colony driven by scheduled cloud routines runs in a sandbox that is not a
 developer laptop. These constraints have bitten real colonies; check them before
 blaming your own commands.
