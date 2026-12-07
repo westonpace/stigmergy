@@ -1,0 +1,20 @@
+{
+  "name": "stigmergy",
+  "description": "Run a long-lived, repo-driven agent loop: short-lived sessions take turns at a GitHub coordination repo and coordinate only through it.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Weston Pace",
+    "url": "https://github.com/westonpace"
+  },
+  "homepage": "https://github.com/westonpace/stigmergy",
+  "repository": "https://github.com/westonpace/stigmergy",
+  "license": "Apache-2.0",
+  "keywords": [
+    "agents",
+    "automation",
+    "coordination",
+    "github",
+    "loop",
+    "swarm"
+  ]
+}

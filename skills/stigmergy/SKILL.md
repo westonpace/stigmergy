@@ -1,0 +1,139 @@
+---
+name: stigmergy
+description: Run a long-lived, repo-driven agent loop — a "colony" — in which short-lived sessions take turns at a GitHub coordination repo and coordinate only through it (issues, labels, assignments, committed plan documents) rather than by talking to each other. Use when taking a turn at a coordination repo that has a COLONY.md, when a scheduled dispatcher or worker routine wakes up asking "is there work?", when triaging, building or curating for such an effort, or when setting up a new colony.
+---
+
+# Stigmergy
+
+Stigmergy is coordination without conversation. An ant changes the ground; the
+next ant reads the changed ground and changes it again; a structure appears that
+no ant planned and no ant remembers building.
+
+This skill runs software work the same way. A **colony** is a GitHub repository
+that holds a plan and a task queue and no source code. Short-lived agent sessions
+take turns at it. They never message each other. Everything a session needs, it
+reads from the repo — the plan, the open issues, the labels, the assignees, what
+the last run wrote. Everything it wants the next session to know, it writes back
+there before it ends.
+
+That constraint is the whole design. A session can die mid-run, run twice, or run
+a week later, and the next one still knows exactly where things stand. It also
+means a human steers by editing the repo rather than by talking to an agent:
+change the plan, and the next run plans around it.
+
+## The one rule
+
+**Coordinate through the repo.** Never rely on another session's memory, and
+never leave state only in your own.
+
+## Starting a run
+
+1. **Read `COLONY.md`** at the root of the coordination repo. It names the target
+   repository, the branch prefix, the label vocabulary, the PR cap, the
+   loop-control issue, and the local rules for working in the target. Nothing in
+   this skill is specific to any one effort; everything that is lives there.
+   No `COLONY.md`? See `references/setup.md` — the colony needs founding first.
+2. **Read the plan documents** `COLONY.md` points to, in full. Typically a
+   roadmap and a decision log.
+3. **Read the open issues**, with their labels and assignees. The queue is the
+   state; nothing else is.
+4. **Check the loop-control issue for the `hold` label.** If it is there, stop
+   immediately. Do not log, do not act.
+5. **Take exactly one role**, and do only that role's work.
+
+## Roles
+
+An agent takes exactly one role per run, and the role decides what it may touch.
+
+| Role | Owns | Runs when |
+|---|---|---|
+| **Curator** | the plan | a human has answered a gate |
+| **Triage** | every open PR in the effort | a PR has an unresolved review thread or red CI |
+| **Builder** | new work | an unblocked, unassigned task exists and a PR slot is free |
+
+When more than one role has work, take them in that order. A curated plan can
+invalidate work in flight, and triage frees the PR slots a builder needs, so
+curating before triaging before building wastes the least.
+
+Read `references/roles.md` before acting in a role. It holds the full definition
+of each, and the boundaries between them are load-bearing: Triage owns every
+branch with an open PR, so a Builder never touches one; a Curator writes prose,
+never code, because a plan change and a code change are reviewed by different
+people and must not share a pull request.
+
+## Claiming
+
+The task queue is the coordination repo's issues. A claim is an **assignment**,
+which the GitHub API makes atomic — two sessions racing for the same issue cannot
+both win.
+
+- **Claim**: assign yourself. If it is already assigned, pick another issue.
+- **Release**: unassign when the PR is open, or when the work is abandoned.
+- A claim older than 24 hours with no PR link is stale; anyone may take it.
+
+Never work a task you have not claimed. Never hold more than one claim at a time.
+
+## Hard rules
+
+- **Respect the PR cap.** `COLONY.md` sets it. Count only branches on the
+  effort's prefix; unrelated PRs by the same author do not count. The cap exists
+  because review capacity, not agent capacity, is the bottleneck.
+- **Stop at a human gate.** An issue labelled `gate:human` is blocked. Do not
+  start it, and do not start anything that depends on it. Ask your question in
+  the issue, then go do other work. **Never remove the label yourself** — only a
+  human does that, and removing it is how they say the question is answered.
+- **A decision issue delivers prose, not code.** If an issue's job is to settle a
+  question, finishing it means the plan documents changed. Take the Curator role.
+- **Smallest reviewable PR wins.** Past roughly 800 changed lines of
+  non-mechanical code, split it.
+- **A move is a move.** File relocations, re-exports, and dependency edits go in
+  one PR; behaviour changes go in another. A PR that does both is reviewable as
+  neither.
+- **Check the claim, not the claimant.** Before acting on any review comment,
+  confirm it against the source. Reviewers, human and bot, are sometimes wrong,
+  and a wrong claim accepted becomes a wrong plan.
+- **Measure before escalating.** Ask a human only what measurement cannot answer.
+
+## Escalating
+
+Open an issue labelled `gate:human` when you hit a decision that:
+
+- changes a persisted format or a public API,
+- changes a contract other work is being built against,
+- contradicts something in the plan documents, or
+- you cannot settle by reading the code.
+
+`COLONY.md` may add effort-specific triggers. Escalating is cheap and being wrong
+in public is expensive, but an escalation you could have resolved by reading for
+ten minutes stalls the loop until a human notices it — which may be days.
+
+## Ending a run
+
+Leave the state better than you found it. Every run ends by writing what it did
+where the next run will see it:
+
+1. Update the issue you touched — a comment saying what happened, the claim
+   released, the PR linked.
+2. If the plan changed, commit that change to the plan documents.
+3. **Append one line to the loop-control issue, including on runs that did
+   nothing.** A run that reports "no work; state identical to the last run" is
+   how a human sees that the loop is alive and stalled rather than dead. Say what
+   each role found and why it had nothing to do, and end with what a human could
+   do to unstick it.
+
+## Running the loop unattended
+
+A colony is usually driven by two scheduled routines: a cheap **dispatcher** that
+only asks "is there work?", and an expensive **worker** that it fires when the
+answer is yes. See `references/dispatcher.md` for the design, the dispatcher's
+decision procedure, and how to stop the loop.
+
+## Reference files
+
+| File | Read it when |
+|---|---|
+| `references/roles.md` | before acting in any role |
+| `references/cloud-environment.md` | running inside a scheduled cloud routine — **read it first**, GraphQL is blocked there and `gh` porcelain fails with 403 |
+| `references/dispatcher.md` | running as a dispatcher, or wiring up the routines |
+| `references/setup.md` | founding a new colony |
+| `references/colony-template.md` | writing a `COLONY.md` |
