@@ -20,13 +20,16 @@ Two consequences make the loop worth running:
 - **It survives anything.** A session can die mid-run, run twice, or run a week
   later. The next one reads the repo and knows exactly where things stand.
 - **A human steers by editing, not by chatting.** Change the roadmap and the next
-  run plans around it. Answer a question in an issue and remove its `gate:human`
-  label, and the next run folds the answer into the plan and re-scopes the queue.
-  Add `hold` to the loop-control issue and everything stops.
+  run plans around it. Comment on an issue and the next run answers you — even a
+  blocked one, because `gate:human` stops work on an issue and not talk about
+  it. Answer a question and remove its `gate:human` label, and the next run folds
+  the answer into the plan and re-scopes the queue. Add `hold` to the
+  loop-control issue and everything stops.
 
-A session takes exactly one role per run — **Curator** (owns the plan), **Triage**
-(owns every open PR), or **Builder** (opens new work) — and the role decides what
-it may touch. The boundaries are what keep two sessions off one branch.
+A session takes exactly one role per run — **Curator** (owns the plan and the
+colony's replies), **Triage** (owns every open PR), or **Builder** (opens new
+work) — and the role decides what it may touch. The boundaries are what keep two
+sessions off one branch.
 
 A colony is driven by a cheap **dispatcher** that only asks *is there work?* and
 an expensive **worker** it fires when the answer is yes. An idle week costs

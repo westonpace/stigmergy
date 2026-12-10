@@ -35,8 +35,10 @@ never leave state only in your own.
    No `COLONY.md`? See `references/setup.md` — the colony needs founding first.
 2. **Read the plan documents** `COLONY.md` points to, in full. Typically a
    roadmap and a decision log.
-3. **Read the open issues**, with their labels and assignees. The queue is the
-   state; nothing else is.
+3. **Read the open issues**, with their labels, assignees, and the newest
+   comment on each. The queue is the state; nothing else is. A comment of
+   someone else's sitting newer than any reply of the colony's is a question
+   waiting on you.
 4. **Check the loop-control issue for the `hold` label.** If it is there, stop
    immediately. Do not log, do not act.
 5. **Take exactly one role**, and do only that role's work.
@@ -47,7 +49,7 @@ An agent takes exactly one role per run, and the role decides what it may touch.
 
 | Role | Owns | Runs when |
 |---|---|---|
-| **Curator** | the plan | a human has answered a gate |
+| **Curator** | the plan, and the colony's half of every issue conversation | a human has answered a gate, or has commented and not been answered |
 | **Triage** | every open PR in the effort | a PR has an unresolved review thread or red CI |
 | **Builder** | new work | an unblocked, unassigned task exists and a PR slot is free |
 
@@ -78,10 +80,15 @@ Never work a task you have not claimed. Never hold more than one claim at a time
 - **Respect the PR cap.** `COLONY.md` sets it. Count only branches on the
   effort's prefix; unrelated PRs by the same author do not count. The cap exists
   because review capacity, not agent capacity, is the bottleneck.
-- **Stop at a human gate.** An issue labelled `gate:human` is blocked. Do not
-  start it, and do not start anything that depends on it. Ask your question in
-  the issue, then go do other work. **Never remove the label yourself** — only a
-  human does that, and removing it is how they say the question is answered.
+- **A human gate blocks work, not conversation.** An issue labelled
+  `gate:human` may not be claimed, branched, or turned into a PR, and nothing
+  that depends on it may be started either. Everything else is still open to
+  you: answer its comments, sharpen the question, correct a wrong premise. An
+  unanswered comment on a gated issue is work for the Curator like any other.
+  **Never remove the label yourself** — only a human does that, and removing it
+  is how they say the question is answered. Say so in every reply you leave
+  under a gate; the human who asked a follow-up may not know the loop is waiting
+  on the label rather than on them.
 - **A decision issue delivers prose, not code.** If an issue's job is to settle a
   question, finishing it means the plan documents changed. Take the Curator role.
 - **Smallest reviewable PR wins.** Past roughly 800 changed lines of
@@ -107,13 +114,24 @@ Open an issue labelled `gate:human` when you hit a decision that:
 in public is expensive, but an escalation you could have resolved by reading for
 ten minutes stalls the loop until a human notices it — which may be days.
 
+Write the gate so it can be answered from a phone: the decision, the options you
+can see, what you would do with no answer at all, and one line saying that
+removing `gate:human` is what unblocks it. Then keep answering on it. A human
+who replies without taking the label off has not said "go" — reply to what they
+asked and ask again for the label.
+
 ## Ending a run
 
 Leave the state better than you found it. Every run ends by writing what it did
 where the next run will see it:
 
 1. Update the issue you touched — a comment saying what happened, the claim
-   released, the PR linked.
+   released, the PR linked. **End every comment the colony leaves on an issue
+   with the marker `<!-- stigmergy:reply -->`.** It is invisible in rendered
+   markdown, and it is how the next dispatcher tells a comment of yours from a
+   comment of a human's — which it cannot do by author, because the colony
+   usually posts as its human's own GitHub account. An unmarked newest comment
+   means someone is waiting for an answer.
 2. If the plan changed, commit that change to the plan documents.
 3. **Append one line to the loop-control issue, including on runs that did
    nothing.** A run that reports "no work; state identical to the last run" is

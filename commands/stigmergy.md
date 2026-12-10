@@ -31,8 +31,9 @@ difference between a terminal you can close and one you cannot.
 Read `references/rex.md` first — it owns the mechanics. Then take over this
 window as the colony's dispatcher and do not return:
 
-1. Read `COLONY.md`, the plan documents it names, and the open issues and PRs.
-   Coordination repo only. Never clone the target, never build, never read code.
+1. Read `COLONY.md`, the plan documents it names, and the open issues and PRs —
+   issues with their labels, assignees and newest comment. Coordination repo
+   only. Never clone the target, never build, never read code.
 2. Check the loop-control issue for `hold`. If it is there, stop and say so.
 3. Run the decision procedure in `references/dispatcher.md`.
 4. Work → open **one** worker window in this rex session and wait for it. No
@@ -47,8 +48,8 @@ what you are waiting on.
 ## One turn
 
 1. Read `COLONY.md`, then the plan documents it names, then the open issues with
-   their labels and assignees. If there is no `COLONY.md`, stop and offer to
-   found the colony (`references/setup.md`) instead of guessing.
+   their labels, assignees and newest comment. If there is no `COLONY.md`, stop
+   and offer to found the colony (`references/setup.md`) instead of guessing.
 2. Check the loop-control issue for `hold`. If it is there, stop and say so.
 3. Take exactly **one** role — Curator, then Triage, then Builder, whichever has
    work first — and do only that role's work.

@@ -90,8 +90,8 @@ One pass, repeated forever. Every step is bounded; nothing in it clones or build
 the target repo.
 
 1. **Read the colony.** `COLONY.md`, the plan documents, the open issues with
-   their labels and assignees, the open PRs on the branch prefix. Coordination
-   repo only.
+   their labels, assignees and newest comment, the open PRs on the branch
+   prefix. Coordination repo only.
 2. **Check `hold`** on the loop-control issue. Present → stop the loop. Say so
    in the window and exit; do not log, do not fire.
 3. **Run the decision procedure** in `dispatcher.md`. It is unchanged by rex.
@@ -255,10 +255,11 @@ the span, not just the moment:
 <!-- stigmergy:heartbeat -->
 **Idle since 2026-12-04 09:12Z** — 3d 4h, 412 passes, last checked 2026-12-07 13:20Z.
 
-Curator: no gate answered since #14. Triage: 2 open PRs, both green, no
-unresolved threads. Builder: queue empty but for #17 and #22, both `gate:human`.
+Curator: no gate answered since #14, no comment waiting on a reply. Triage: 2
+open PRs, both green, no unresolved threads. Builder: queue empty but for #17
+and #22, both `gate:human`.
 
-Unchanged asks:
+Unchanged asks — in each case, remove `gate:human` once you have answered:
 - #17 — decide whether the v2 manifest keeps the legacy offset field.
 - #22 — confirm the benchmark box is free next week.
 ```

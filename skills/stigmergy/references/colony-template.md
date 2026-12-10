@@ -37,7 +37,7 @@ Read these at the start of every run:
 
 | Label | Meaning |
 |---|---|
-| `gate:human` | Blocked on a human. Never work it; never remove the label. |
+| `gate:human` | Blocked on a human: no claim, no branch, no PR. Still answer its comments. Never remove the label. |
 | `blocked` | Blocked on another issue. Name which one in the body. |
 | `hold` | On the loop-control issue only: stop the loop. |
 | `<...>` | Effort-specific stage or kind labels. |

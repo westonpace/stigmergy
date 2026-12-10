@@ -40,15 +40,72 @@ shape.
    Log nothing, fire nothing.
 2. **Curation.** An open issue that *had* `gate:human` and no longer does → a
    human has answered a gate. Fire a worker.
-3. **Triage.** Any open PR on the effort's branch prefix with an unresolved
+3. **Correspondence.** Any open issue, other than the loop-control issue, whose
+   newest comment is not one of the colony's → someone is waiting on a reply.
+   Fire a worker. **A `gate:human` issue counts here**, and that is the point of
+   this check.
+4. **Triage.** Any open PR on the effort's branch prefix with an unresolved
    review thread or a failing check → fire a worker.
-4. **Build.** Fewer open effort PRs than the cap **and** at least one issue that
+5. **Build.** Fewer open effort PRs than the cap **and** at least one issue that
    is unassigned, labelled neither `gate:human` nor `blocked`, and whose
    deliverable is not already in flight on an open PR → fire a worker.
-5. Otherwise → fire nothing.
+6. Otherwise → fire nothing.
 
-A `gate:human` issue is never work. The dispatcher will not fire a worker for one
-and will not remove the label.
+`gate:human` stops an issue being **built**. It does not stop it being
+**answered**. The dispatcher will never fire a builder for a gated issue and
+nothing but a human ever removes the label — but a gated issue with an
+unanswered comment is work, and skipping it deadlocks the colony: the human asks
+a follow-up question and waits for an answer, while the loop waits for a label
+the human is waiting on that answer to remove. Check 3 is what breaks that.
+
+The loop-control issue is excluded from check 3 because the dispatcher writes to
+it constantly, so "newest comment is not mine" means nothing there. It is a log,
+not a conversation; a question that needs an answer belongs in an issue of its
+own.
+
+### Finding the unanswered comments
+
+A comment is the colony's when it carries the marker every colony comment on an
+issue ends with:
+
+```
+<!-- stigmergy:reply -->
+```
+
+Match on that, not on `user.login`. A colony usually runs `gh` as its human's
+own GitHub account, so the login cannot tell the two apart; the marker can, and
+it is invisible in rendered markdown.
+
+One call gives the newest comment on every issue in the repo:
+
+```sh
+gh api -X GET "repos/$O/$R/issues/comments?per_page=100&sort=created&direction=desc" \
+  --jq '[ .[] | {issue: (.issue_url | split("/") | last | tonumber),
+                 mine: (.body | contains("<!-- stigmergy:reply -->"))} ]
+        | group_by(.issue) | map(.[0])'
+```
+
+An issue needs a reply when it is open, is not the loop-control issue, and its
+entry's `mine` is false. Drop any number that is a pull request; those threads
+are Triage's.
+
+That page covers the newest hundred comments in the repo, which on a live colony
+is weeks. An open issue with no entry in it has had no comment that recently —
+page back if you want certainty, or ask per issue:
+
+```sh
+gh issue view "$N" --json comments \
+  --jq '.comments[-1].body | contains("<!-- stigmergy:reply -->")'
+```
+
+The reply is what clears the signal, which is why a worker that takes this check
+must comment even when its answer is "nothing changes", and why every role marks
+the comments it leaves. A pass that fires and leaves no marked comment fires
+again on the next pass, forever.
+
+In a colony whose comments predate the marker, every issue with a comment on it
+reads as unanswered the first time this check runs. That is one worker per such
+issue, each of which leaves a marked reply, and then it settles.
 
 The dispatcher decides *whether*; the worker decides *which role*. Do not try to
 pick the role here. The dispatcher has not read the code and is in no position to
