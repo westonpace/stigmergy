@@ -26,6 +26,9 @@ Before any agent runs. At minimum:
 - **`ROADMAP.md`** — the target shape, the decisions that shape the migration,
   and the order the work happens in. It describes a destination, not current
   behaviour. Agents do not argue with it; a human edits it to change course.
+  **Divide it into phases.** Each one gets a goal and a set of exit criteria
+  concrete enough that a human can look at them and say yes. Three to six for a
+  first colony; a phase you cannot describe the end of is two phases.
 - **`DECISIONS.md`** — newest first. Each entry says what was decided, by whom,
   when, **and what it rules out**. The last part is what keeps a later session
   from re-opening a settled question.
@@ -47,6 +50,15 @@ right repos, labels and rules.
 gh label create gate:human --description "Blocked on a human decision" --color B60205
 gh label create blocked    --description "Blocked on another issue"    --color D93F0B
 gh label create hold       --description "Stop the loop"               --color 000000
+gh label create phase      --description "This issue is a phase"       --color 0E8A16
+```
+
+Then one `phase:<n>` label per phase:
+
+```bash
+for n in 1 2 3; do
+  gh label create "phase:$n" --description "Belongs to phase $n" --color C5DEF5
+done
 ```
 
 Add whatever stage and kind labels the effort needs, and record them in
@@ -62,14 +74,32 @@ things at once:
 
 Pin it.
 
-## 6. The task queue
+## 6. The phase issues
+
+One open issue per phase, labelled `phase` and its own `phase:<n>`, titled
+`Phase <n>: <name>`. The body is the phase's goal and its exit criteria, copied
+from the roadmap.
+
+These are the only issues a human must act on to keep the colony moving: the
+lowest-numbered open one is the current phase, and closing it is how a human
+agrees the phase is done. Open them all at founding, even the ones months out —
+later phases need somewhere to hang the work that earlier phases discover.
+
+Record the number-to-issue mapping in `COLONY.md`. See `references/phases.md`.
+
+## 7. The task queue
 
 Open one issue per task. A good task issue is one PR's worth of work, names the
-files it expects to touch, and says how to tell it is done. Label anything that
-needs a human decision `gate:human` from the start — an unasked question
-surfaces later as a wrong PR.
+files it expects to touch, and says how to tell it is done. **Label every one
+with its phase** — a task with no `phase:<n>` label is invisible to Builders.
+Label anything that needs a human decision `gate:human` from the start — an
+unasked question surfaces later as a wrong PR.
 
-## 7. The loop
+Phase 1 needs a real queue before the loop starts. Later phases can be a single
+placeholder issue each; the colony will fill them in as it learns, which is most
+of what it learns.
+
+## 8. The loop
 
 Decide where it runs and write that into `COLONY.md` — the shapes are in
 `dispatcher.md`. On rex, which is the default, there is nothing to create: the
@@ -85,7 +115,7 @@ Clone the coordination repo there, fill in the working directory and the
 intervals in `COLONY.md`, and give the dispatcher the cheaper model. It is making
 one decision from a handful of API calls, not building anything.
 
-## 8. First run
+## 9. First run
 
 Start the loop:
 

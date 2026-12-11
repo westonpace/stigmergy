@@ -40,28 +40,66 @@ shape.
    Log nothing, fire nothing.
 2. **Curation.** An open issue that *had* `gate:human` and no longer does → a
    human has answered a gate. Fire a worker.
-3. **Correspondence.** Any open issue, other than the loop-control issue, whose
+3. **Phase opening.** The current phase's issue carries no
+   `<!-- stigmergy:phase-open -->` comment, or some open issue that is neither a
+   phase issue nor the loop-control issue carries no `phase:<n>` label at all →
+   the queue does not yet match the phase. Fire a worker.
+4. **Correspondence.** Any open issue, other than the loop-control issue, whose
    newest comment is not one of the colony's → someone is waiting on a reply.
    Fire a worker. **A `gate:human` issue counts here**, and that is the point of
    this check.
-4. **Triage.** Any open PR on the effort's branch prefix with an unresolved
+5. **Triage.** Any open PR on the effort's branch prefix with an unresolved
    review thread or a failing check → fire a worker.
-5. **Build.** Fewer open effort PRs than the cap **and** at least one issue that
-   is unassigned, labelled neither `gate:human` nor `blocked`, and whose
-   deliverable is not already in flight on an open PR → fire a worker.
-6. Otherwise → fire nothing.
+6. **Phase completion.** The current phase has no open task issues **and** no
+   open effort PRs **and** its phase issue's newest comment does not already
+   carry `<!-- stigmergy:phase-complete -->` → the phase is ready to be proposed
+   done. Fire a worker.
+7. **Build.** Fewer open effort PRs than the cap **and** at least one issue that
+   is unassigned, labelled with the current phase, labelled neither `gate:human`
+   nor `blocked`, and whose deliverable is not already in flight on an open PR →
+   fire a worker.
+8. Otherwise → fire nothing.
+
+Checks 3, 6 and 7 are skipped entirely in a colony that declares no phases in
+`COLONY.md`; check 7 then drops the phase condition and reads as it always did.
 
 `gate:human` stops an issue being **built**. It does not stop it being
 **answered**. The dispatcher will never fire a builder for a gated issue and
 nothing but a human ever removes the label — but a gated issue with an
 unanswered comment is work, and skipping it deadlocks the colony: the human asks
 a follow-up question and waits for an answer, while the loop waits for a label
-the human is waiting on that answer to remove. Check 3 is what breaks that.
+the human is waiting on that answer to remove. Check 4 is what breaks that.
 
-The loop-control issue is excluded from check 3 because the dispatcher writes to
+The loop-control issue is excluded from check 4 because the dispatcher writes to
 it constantly, so "newest comment is not mine" means nothing there. It is a log,
 not a conversation; a question that needs an answer belongs in an issue of its
 own.
+
+### Finding the current phase
+
+```sh
+gh issue list --label phase --state open --json number,title,labels \
+  --jq '[ .[] | {number, title,
+                 n: ([ .labels[].name
+                       | select(startswith("phase:"))
+                       | ltrimstr("phase:") | tonumber ] | first) } ]
+        | sort_by(.n) | first'
+```
+
+The lowest-numbered open phase issue is the current phase, and `phase:<n>` with
+that number is the only label a Builder may work. Phases closed out of order are
+not an error to repair; the lowest open one is current regardless.
+
+An empty result means every phase issue is closed. There is then no current
+phase, nothing may be built, and checks 3, 6 and 7 all find nothing. That is a
+finished colony, not a stalled one — log it as such, and say that a human opens
+the next phase issue or stops the loop.
+
+Phase markers are read the same way as the reply marker, and a phase issue is
+*not* exempt from check 4: a human replying under a completion proposal is
+waiting for an answer like anyone else. What a human closing the issue does is
+make the next phase current, which check 3 then picks up. See
+`references/phases.md`.
 
 ### Finding the unanswered comments
 
@@ -155,6 +193,13 @@ and consecutive heartbeats edit one comment rather than piling up — see
 `references/rex.md`, which gives the intervals, the marker and the reasoning.
 Under hourly scheduled routines, every run logs, including runs that fire
 nothing.
+
+Name the current phase in every line — `phase 2 of 5` costs four words and is
+the first thing a human scanning the log wants to know. A pass that fires a
+completion proposal, and every pass after it until the phase issue closes, should
+end with the ask in full: *phase 2 is drained; closing issue #7 completes it.*
+That is the one human action the whole loop is waiting on, and it will keep
+waiting, silently, until someone clicks.
 
 Record what each check found, not just the verdict. "State identical to the last
 run" is a different and more useful fact than silence, and a human scanning the
