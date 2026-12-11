@@ -1,6 +1,6 @@
 ---
 name: stigmergy
-description: Run a long-lived, repo-driven agent loop — a "colony" — in which short-lived sessions take turns at a GitHub coordination repo and coordinate only through it (issues, labels, assignments, committed plan documents) rather than by talking to each other. Use when taking a turn at a coordination repo that has a COLONY.md, when work is organised into phases that complete one at a time, when running the dispatcher loop that asks "is there work?" and fires workers, when triaging, building or curating for such an effort, or when setting up a new colony.
+description: Run a long-lived, repo-driven agent loop — a "colony" — in which short-lived sessions take turns at a GitHub coordination repo and coordinate only through it (issues, labels, assignments, committed plan documents) rather than by talking to each other. Use when taking a turn at a coordination repo that has a COLONY.md, when work is organised into phases that complete one at a time, when running the dispatcher loop that asks "is there work?" and fires workers, when triaging, reviewing, building or curating for such an effort, or when setting up a new colony.
 ---
 
 # Stigmergy
@@ -54,17 +54,24 @@ An agent takes exactly one role per run, and the role decides what it may touch.
 |---|---|---|
 | **Curator** | the plan, the phase boundaries, and the colony's half of every issue conversation | a human has answered a gate or commented and not been answered, or a phase has become current or run dry |
 | **Triage** | every open PR in the effort | a PR has an unresolved review thread or red CI |
+| **Reviewer** | the review of every open PR | a settled PR has not been reviewed at its current head |
 | **Builder** | new work | an unblocked, unassigned task in the current phase exists and a PR slot is free |
 
 When more than one role has work, take them in that order. A curated plan can
 invalidate work in flight, and triage frees the PR slots a builder needs, so
-curating before triaging before building wastes the least.
+curating before triaging before building wastes the least. The Reviewer sits
+between them because a review is only worth writing against a PR that has
+settled: a PR with red CI or an open thread is about to be pushed to, and a
+review of the commit before that push is a review of code that no longer
+exists.
 
 Read `references/roles.md` before acting in a role. It holds the full definition
 of each, and the boundaries between them are load-bearing: Triage owns every
 branch with an open PR, so a Builder never touches one; a Curator writes prose,
 never code, because a plan change and a code change are reviewed by different
-people and must not share a pull request.
+people and must not share a pull request; a Reviewer writes findings and never
+touches the branch at all, because the agent that decides a finding is real must
+not be the agent whose job is to make it go away.
 
 ## Phases
 
@@ -131,7 +138,14 @@ Never work a task you have not claimed. Never hold more than one claim at a time
   neither.
 - **Check the claim, not the claimant.** Before acting on any review comment,
   confirm it against the source. Reviewers, human and bot, are sometimes wrong,
-  and a wrong claim accepted becomes a wrong plan.
+  and a wrong claim accepted becomes a wrong plan. This binds the Reviewer
+  hardest, because the Reviewer is where a wrong claim gets in: every finding
+  codex raises is verified against the code before it is posted, and the ones
+  that do not hold are dropped and named.
+- **Never approve, request changes on, or merge a PR.** The colony reviews with
+  event `COMMENT` and leaves the verdict to a human. An approval an agent can
+  write is a signature an agent can forge, and it is how a human comes to merge
+  something nobody read.
 - **Measure before escalating.** Ask a human only what measurement cannot answer.
 
 ## Escalating
@@ -165,8 +179,12 @@ where the next run will see it:
    comment of a human's — which it cannot do by author, because the colony
    usually posts as its human's own GitHub account. An unmarked newest comment
    means someone is waiting for an answer.
-2. If the plan changed, commit that change to the plan documents.
-3. **Append one line to the loop-control issue, including on runs that did
+2. If the run was a review, the artifact is the review itself: one `COMMENT`
+   review on the PR, ending with `<!-- stigmergy:reviewed:<head sha> -->`.
+   Post it even when nothing was found — the marker is what stops the colony
+   reviewing that commit again, forever, at full price.
+3. If the plan changed, commit that change to the plan documents.
+4. **Append one line to the loop-control issue, including on runs that did
    nothing.** A run that reports "no work; state identical to the last run" is
    how a human sees that the loop is alive and stalled rather than dead. Say what
    each role found and why it had nothing to do, and end with what a human could
@@ -195,6 +213,7 @@ to stop the loop whichever shape it is running in.
 | File | Read it when |
 |---|---|
 | `references/roles.md` | before acting in any role |
+| `references/review.md` | before acting as Reviewer — when a PR is reviewable, calling codex, verifying findings, posting the review |
 | `references/phases.md` | before building, proposing a phase complete, or placing new work in a phase |
 | `references/rex.md` | running the loop on rex — **read it first**, it owns the dispatcher's pass, firing a worker, and stopping |
 | `references/dispatcher.md` | running as a dispatcher in any shape: the decision procedure and the prompts |

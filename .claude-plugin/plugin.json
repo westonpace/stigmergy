@@ -1,7 +1,7 @@
 {
   "name": "stigmergy",
   "description": "Run a long-lived, repo-driven agent loop: short-lived sessions take turns at a GitHub coordination repo and coordinate only through it.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": {
     "name": "Weston Pace",
     "url": "https://github.com/westonpace"

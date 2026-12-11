@@ -124,6 +124,12 @@ BLOCK=$(rex block ls -s "$REX_BLOCK" -w "$W" -q --short=false | head -1)
 `$WORKDIR` and the permission flag both come from `COLONY.md`. Do not invent
 them.
 
+A worker that takes the Reviewer role needs `codex` on its `PATH` and its
+credentials in the environment, and both reach it the same way `claude` does —
+through the login shell rex starts the window with. If `codex` lives only in a
+file your interactive shell reads, the worker will not find it; the
+`--interactive` fix below applies to it too.
+
 #### Quoting and PATH
 
 Rex runs the command through your **login** shell's environment but not its
@@ -259,8 +265,9 @@ the span, not just the moment:
 **Phase 2 of 5** — *extract the index traits* (#7).
 
 Curator: no gate answered since #14, no comment waiting on a reply. Triage: 2
-open PRs, both green, no unresolved threads. Builder: queue empty but for #17
-and #22, both `gate:human`.
+open PRs, both green, no unresolved threads. Reviewer: both reviewed at their
+current heads, round 1 each. Builder: queue empty but for #17 and #22, both
+`gate:human`.
 
 Unchanged asks:
 - #17 — decide whether the v2 manifest keeps the legacy offset field, then

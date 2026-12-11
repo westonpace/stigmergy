@@ -35,9 +35,17 @@ exit criteria are met, and waits for the human to close the phase issue. That
 click is the only thing in the loop a human must do to keep it moving.
 
 A session takes exactly one role per run — **Curator** (owns the plan and the
-colony's replies), **Triage** (owns every open PR), or **Builder** (opens new
-work) — and the role decides what it may touch. The boundaries are what keep two
-sessions off one branch.
+colony's replies), **Triage** (owns every open PR), **Reviewer** (reviews every
+PR the colony opens) or **Builder** (opens new work) — and the role decides what
+it may touch. The boundaries are what keep two sessions off one branch.
+
+The Reviewer runs the review through [codex](https://developers.openai.com/codex),
+not Claude, and then checks every finding against the source before posting it.
+A review written by the model that wrote the branch agrees with it — the same
+machine produced both halves. A second model is wrong in different places, and
+the disagreements are the yield. It comments and never approves: merging stays a
+human's call, and an approval an agent can write is a signature an agent can
+forge.
 
 A colony is driven by a cheap **dispatcher** that only asks *is there work?* and
 an expensive **worker** it fires when the answer is yes. An idle week costs
@@ -83,7 +91,8 @@ loop itself.
 | Path | What it is |
 |---|---|
 | `skills/stigmergy/SKILL.md` | The protocol: the one rule, the roles, claiming, the hard rules |
-| `skills/stigmergy/references/roles.md` | Full definition of Curator, Triage, Builder |
+| `skills/stigmergy/references/roles.md` | Full definition of Curator, Triage, Reviewer, Builder |
+| `skills/stigmergy/references/review.md` | Reviewing with codex: when a PR is reviewable, the call, verifying findings, posting |
 | `skills/stigmergy/references/phases.md` | Phases: the current phase, what may be planned vs built, how a phase completes |
 | `skills/stigmergy/references/dispatcher.md` | The dispatcher/worker split and the decision procedure |
 | `skills/stigmergy/references/rex.md` | Running the loop on rex: the dispatcher's pass, firing a worker, stopping |

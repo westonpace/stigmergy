@@ -63,6 +63,25 @@ below.
 | `phase:<n>` | Which phase this task belongs to. On the phase issue too, so it sorts. |
 | `<...>` | Effort-specific stage or kind labels. |
 
+## Review
+
+| | |
+|---|---|
+| Review | yes — a Reviewer runs codex over every settled PR |
+| Review command | `codex exec --sandbox read-only --cd "$TARGET" "$PROMPT"` |
+| Review rounds per PR | 3 |
+| Target repo clone for review | `<absolute path, or "the reviewer clones it">` |
+| Credentials | `CODEX_API_KEY` is set on the box that runs workers |
+
+A colony that does not review replaces this whole section with one line —
+`Review: no.` — and the dispatcher skips the review check. Do that if codex is
+not installed where the workers run, or if the loop runs as a scheduled cloud
+routine, where it is not.
+
+Verify the command on the box before writing it here: run `codex --help` and
+`codex review --help`, and record what that version actually accepts. A command
+with a rejected flag produces a Reviewer that reports no findings forever.
+
 ## Working in the target repo
 
 Rules that are true of this codebase and not of others — how to verify a change
@@ -90,6 +109,7 @@ Running on **rex**, as a live dispatcher window. See `references/rex.md`.
 | Worker working directory | `<absolute path to the coordination repo clone>` |
 | Target repo clone | `<absolute path, or "the worker clones it">` |
 | Worker command | `claude --dangerously-skip-permissions -p "$PROMPT"` |
+| Reviewer needs | `codex` on `PATH` in the worker window |
 | Max workers at once | 1 |
 | Poll interval, idle | 10m |
 | Heartbeat log interval | 6h |

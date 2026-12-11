@@ -119,6 +119,11 @@ an open PR.
    are talking to; `COLONY.md` may fix the wording.
 4. Record anything that changes the plan in the roadmap or the decision log.
 
+Most of those threads come from the Reviewer, which is the role that reads the
+PR and the only one that may open a thread on it. Triage answers them and
+resolves them; the Reviewer never resolves its own. The two share a PR and never
+share a job: one writes findings, the other changes code.
+
 A phase boundary does not pause this role. An open PR belongs to Triage whatever
 phase its task came from — including a straggler left behind when a human closes
 a phase early.
@@ -129,10 +134,63 @@ button to press.
 
 ---
 
+## Reviewer
+
+**Owns the review of every open PR in the effort.** Writes review comments and
+nothing else: it never pushes, never resolves a thread, never approves, never
+merges.
+
+The review is performed by **codex**, a second agent from a different vendor,
+and then checked against the source before any of it is posted. A review written
+by the same model that wrote the branch agrees with it — not because the code is
+right but because the same machine produced both halves. codex has not read the
+session that wrote the branch and is wrong in different places. The
+disagreements are the yield.
+
+1. Pick the oldest **settled** open `<branch prefix>` PR that has not been
+   reviewed at its current head sha. Settled means no unresolved threads, CI not
+   red, not a draft — a PR mid-triage is about to change, and a review of the
+   commit before that push is a review of code that no longer exists.
+2. Check the PR out detached in the target clone. Do not create a branch. Do not
+   push.
+3. Run codex over the diff from the merge base, with the task issue and the
+   relevant plan documents in the prompt. A review that can say "this
+   contradicts the decision log" is worth more than a generic one.
+4. **Verify every finding against the source.** Drop the ones that do not hold,
+   and say in the review body which you dropped and why.
+5. Post one review, event `COMMENT`. Blockers and real defects become inline
+   threads for Triage; nits go in the body and raise no thread. End the body
+   with `<!-- stigmergy:reviewed:<head sha> -->`.
+6. Log which PR, which round, how many findings codex raised and how many
+   survived.
+
+The marker is the whole bookkeeping. A PR reviewed at its current head is done;
+Triage pushing a fix moves the head and the PR is owed a re-review, with no
+session having to remember that. **Post the marker even when nothing was
+found** — a clean review that leaves no marker is a PR the colony re-reviews
+forever, at full price.
+
+Never approve and never request changes. Approval is a signature, and the rule
+about signatures is the one that governs phase issues: a signature an agent can
+forge is not one. An approval the colony wrote is how a human comes to merge
+something nobody read.
+
+`COLONY.md` sets how many rounds a PR gets, default three. At the cap the
+colony stops reviewing, says so on the PR, and opens a `gate:human` issue
+stating the disagreement. Two agents arguing about the same code for a third
+round is a question for a person, not another round.
+
+Read `references/review.md` before taking this role. It holds the eligibility
+rules, the codex call, the output schema, the verification step and the
+posting commands.
+
+---
+
 ## Builder
 
 **Opens new work.** Never touches a branch that already has an open PR — once a
-builder's PR is open, it belongs to Triage.
+builder's PR is open, it belongs to Triage, and reviewing it belongs to the
+Reviewer.
 
 1. Claim a task issue **in the current phase** by assigning yourself.
 2. Branch from the default branch as `<branch prefix><slug>`.
@@ -167,7 +225,14 @@ issue means, so folding the answer into the plan has to happen before anyone
 builds against the old plan. A colony without a Curator accumulates issues that
 contradict their own roadmap.
 
-It owns replies for a third. The issues are the colony's only channel to a
+The Reviewer is split from Triage for a third reason, and it is not about
+branches: the agent that fixes a finding must not be the agent that decided the
+finding was real. Triage's job is to make threads go away, and a role that both
+raises and resolves its own threads converges on an empty PR page rather than on
+correct code. Separating them also puts the verification step somewhere with
+nothing to gain from skipping it.
+
+It owns replies for a fourth. The issues are the colony's only channel to a
 human, and a channel that only one side can write to is not a channel. Every
 other role is defined by a branch it may touch; the Curator touches no branch,
 which is why it is the role that can still speak when everything else is

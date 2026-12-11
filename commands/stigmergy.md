@@ -55,8 +55,8 @@ what you are waiting on.
 3. If the colony runs in phases, find the current one — the lowest-numbered open
    phase issue. Only its tasks may be built; any phase may be planned for.
    `references/phases.md`.
-4. Take exactly **one** role — Curator, then Triage, then Builder, whichever has
-   work first — and do only that role's work.
+4. Take exactly **one** role — Curator, then Triage, then Reviewer, then
+   Builder, whichever has work first — and do only that role's work.
 5. End the run by updating the issue you touched and appending one line to the
    loop-control issue, even if you did nothing.
 

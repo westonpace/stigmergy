@@ -50,18 +50,30 @@ shape.
    this check.
 5. **Triage.** Any open PR on the effort's branch prefix with an unresolved
    review thread or a failing check → fire a worker.
-6. **Phase completion.** The current phase has no open task issues **and** no
+6. **Review.** Any open, non-draft PR on the effort's branch prefix that has
+   **no** unresolved review thread, **no** failing check, fewer than
+   `<review rounds>` colony reviews on it, and no review body carrying
+   `<!-- stigmergy:reviewed:<its current head sha> -->` → the PR has settled and
+   nobody has reviewed this commit. Fire a worker.
+7. **Phase completion.** The current phase has no open task issues **and** no
    open effort PRs **and** its phase issue's newest comment does not already
    carry `<!-- stigmergy:phase-complete -->` → the phase is ready to be proposed
    done. Fire a worker.
-7. **Build.** Fewer open effort PRs than the cap **and** at least one issue that
+8. **Build.** Fewer open effort PRs than the cap **and** at least one issue that
    is unassigned, labelled with the current phase, labelled neither `gate:human`
    nor `blocked`, and whose deliverable is not already in flight on an open PR →
    fire a worker.
-8. Otherwise → fire nothing.
+9. Otherwise → fire nothing.
 
-Checks 3, 6 and 7 are skipped entirely in a colony that declares no phases in
-`COLONY.md`; check 7 then drops the phase condition and reads as it always did.
+Checks 3, 7 and 8 are skipped entirely in a colony that declares no phases in
+`COLONY.md`; check 8 then drops the phase condition and reads as it always did.
+Check 6 is skipped in a colony whose `COLONY.md` says `Review: no`.
+
+Checks 5 and 6 are deliberately mutually exclusive — a PR has a red check or an
+open thread, in which case it is Triage's, or it has neither, in which case it
+is the Reviewer's. A PR is never both, which is what stops the two roles racing
+for the same branch. Check 5 comes first so that a PR settles before anyone
+spends a review on it.
 
 `gate:human` stops an issue being **built**. It does not stop it being
 **answered**. The dispatcher will never fire a builder for a gated issue and
@@ -91,9 +103,10 @@ that number is the only label a Builder may work. Phases closed out of order are
 not an error to repair; the lowest open one is current regardless.
 
 An empty result means every phase issue is closed. There is then no current
-phase, nothing may be built, and checks 3, 6 and 7 all find nothing. That is a
-finished colony, not a stalled one — log it as such, and say that a human opens
-the next phase issue or stops the loop.
+phase, nothing may be built, and checks 3, 7 and 8 all find nothing. Check 6
+still runs: a PR left open across the last phase close is still reviewable, and
+still Triage's to tend. That is a finished colony, not a stalled one — log it as
+such, and say that a human opens the next phase issue or stops the loop.
 
 Phase markers are read the same way as the reply marker, and a phase issue is
 *not* exempt from check 4: a human replying under a completion proposal is
@@ -144,6 +157,42 @@ again on the next pass, forever.
 In a colony whose comments predate the marker, every issue with a comment on it
 reads as unanswered the first time this check runs. That is one worker per such
 issue, each of which leaves a marked reply, and then it settles.
+
+### Finding the reviewable PRs
+
+One call lists the effort's open PRs with the head sha and draft flag:
+
+```sh
+gh api -X GET "repos/$O/$R/pulls?state=open&per_page=100" \
+  --jq '[ .[] | select(.head.ref | startswith("'"$PREFIX"'"))
+              | {number, draft, sha: .head.sha} ]'
+```
+
+Then, per PR, the three facts that decide it:
+
+```sh
+gh pr view "$N" -R "$O/$R" --json reviewThreads \
+  --jq '[ .reviewThreads[] | select(.isResolved | not) ] | length'   # 0 → settled
+gh api "repos/$O/$R/commits/$SHA/check-runs" \
+  --jq '[ .check_runs[] | select(.conclusion == "failure") ] | length'
+gh api "repos/$O/$R/pulls/$N/reviews" --jq '[ .[].body ]'  # markers and rounds
+```
+
+Review threads are the one fact with no REST path, so under scheduled routines
+the first call becomes `gh api repos/$O/$R/pulls/$N/ccr/review_threads` — see
+`references/cloud-environment.md`. On a dev box the porcelain above is right.
+
+The marker tells both halves apart with no memory: a body containing
+`<!-- stigmergy:reviewed:$SHA -->` means this commit is reviewed, and the count
+of bodies containing `<!-- stigmergy:reviewed:` is how many rounds the PR has
+had. Compare that count to `<review rounds>` from `COLONY.md`; at or past it,
+the PR is finished with review whatever its head sha says, and what moves it now
+is the `gate:human` issue the last review opened. See `references/review.md`.
+
+Note that these PRs live in the **target** repo, not the coordination repo. That
+is the one place the dispatcher reads something outside the colony, and it is
+still cheap: it reads the PR's metadata and never its diff, never its files, and
+never clones anything.
 
 The dispatcher decides *whether*; the worker decides *which role*. Do not try to
 pick the role here. The dispatcher has not read the code and is in no position to
@@ -200,6 +249,10 @@ completion proposal, and every pass after it until the phase issue closes, shoul
 end with the ask in full: *phase 2 is drained; closing issue #7 completes it.*
 That is the one human action the whole loop is waiting on, and it will keep
 waiting, silently, until someone clicks.
+
+Name the role a fired worker was fired *for the signal of*, not the role it
+took — the dispatcher does not know that. "Fired on an unreviewed PR #312" is a
+fact; "fired a Reviewer" is a guess the worker may contradict for good reason.
 
 Record what each check found, not just the verdict. "State identical to the last
 run" is a different and more useful fact than silence, and a human scanning the

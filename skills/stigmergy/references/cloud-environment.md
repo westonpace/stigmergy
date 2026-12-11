@@ -56,6 +56,24 @@ add_repo(owner=<owner>, repo=<repo>, access="push")   # when you will open a PR
 (The tool is `mcp__Claude_Code_Remote__add_repo`.) Attach it only once you know
 you have work, and ask for `read` unless you are about to push.
 
+## codex is not here
+
+The Reviewer role runs codex, and the routine sandbox has neither codex
+installed nor its vendor's host on the network allowlist. A colony in this shape
+either arranges both in its environment or declares `Review: no` in `COLONY.md`,
+which makes the dispatcher skip the review check entirely.
+
+Do not substitute a Claude review and post it as the colony's. The point of the
+role is a second model; a colony reviewing its own work with the model that
+wrote it should at least know that is what it is doing. See
+`references/review.md`.
+
+Posting a review is REST and works here if you do get codex running:
+
+```bash
+gh api -X POST repos/{o}/{r}/pulls/{n}/reviews --input -   # {event, body, comments}
+```
+
 ## Keep the cheap path cheap
 
 The first thing a run does is decide whether there is work, using only the

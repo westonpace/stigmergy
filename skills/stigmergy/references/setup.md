@@ -115,6 +115,20 @@ Clone the coordination repo there, fill in the working directory and the
 intervals in `COLONY.md`, and give the dispatcher the cheaper model. It is making
 one decision from a handful of API calls, not building anything.
 
+If the colony is to review its own PRs, install codex on the same box and
+authenticate it:
+
+```bash
+codex --version                    # it must be on PATH in a worker window
+codex review --help                # record the flags this version takes
+```
+
+Write the command that works into `COLONY.md` under **Review**, along with the
+target repo clone the Reviewer will check PRs out in. A colony with no codex
+sets `Review: no` instead; a Reviewer whose command silently fails reports no
+findings forever, which reads exactly like good code. See
+`references/review.md`.
+
 ## 9. First run
 
 Start the loop:
