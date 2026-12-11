@@ -26,6 +26,14 @@ Two consequences make the loop worth running:
   the answer into the plan and re-scopes the queue. Add `hold` to the
   loop-control issue and everything stops.
 
+Work runs in **phases**, in order. Every task belongs to one, and only the
+current phase gets built — but any phase can be planned for, so a question that
+surfaces in phase 1 about phase 3 gets asked, answered and written into the
+roadmap while phase 1 is still running. A phase ends when its tasks are done
+*and* a human agrees: the colony posts what landed, what was deferred and which
+exit criteria are met, and waits for the human to close the phase issue. That
+click is the only thing in the loop a human must do to keep it moving.
+
 A session takes exactly one role per run — **Curator** (owns the plan and the
 colony's replies), **Triage** (owns every open PR), or **Builder** (opens new
 work) — and the role decides what it may touch. The boundaries are what keep two
@@ -76,6 +84,7 @@ loop itself.
 |---|---|
 | `skills/stigmergy/SKILL.md` | The protocol: the one rule, the roles, claiming, the hard rules |
 | `skills/stigmergy/references/roles.md` | Full definition of Curator, Triage, Builder |
+| `skills/stigmergy/references/phases.md` | Phases: the current phase, what may be planned vs built, how a phase completes |
 | `skills/stigmergy/references/dispatcher.md` | The dispatcher/worker split and the decision procedure |
 | `skills/stigmergy/references/rex.md` | Running the loop on rex: the dispatcher's pass, firing a worker, stopping |
 | `skills/stigmergy/references/setup.md` | Founding a colony |

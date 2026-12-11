@@ -32,8 +32,9 @@ Read `references/rex.md` first — it owns the mechanics. Then take over this
 window as the colony's dispatcher and do not return:
 
 1. Read `COLONY.md`, the plan documents it names, and the open issues and PRs —
-   issues with their labels, assignees and newest comment. Coordination repo
-   only. Never clone the target, never build, never read code.
+   issues with their labels, assignees and newest comment, phase issues with
+   their state. Coordination repo only. Never clone the target, never build,
+   never read code.
 2. Check the loop-control issue for `hold`. If it is there, stop and say so.
 3. Run the decision procedure in `references/dispatcher.md`.
 4. Work → open **one** worker window in this rex session and wait for it. No
@@ -51,10 +52,14 @@ what you are waiting on.
    their labels, assignees and newest comment. If there is no `COLONY.md`, stop
    and offer to found the colony (`references/setup.md`) instead of guessing.
 2. Check the loop-control issue for `hold`. If it is there, stop and say so.
-3. Take exactly **one** role — Curator, then Triage, then Builder, whichever has
+3. If the colony runs in phases, find the current one — the lowest-numbered open
+   phase issue. Only its tasks may be built; any phase may be planned for.
+   `references/phases.md`.
+4. Take exactly **one** role — Curator, then Triage, then Builder, whichever has
    work first — and do only that role's work.
-4. End the run by updating the issue you touched and appending one line to the
+5. End the run by updating the issue you touched and appending one line to the
    loop-control issue, even if you did nothing.
 
-Report back in a few lines: the role you took, what you changed, and what a human
-would have to do to unstick the loop.
+Report back in a few lines: the role you took, the phase you are in, what you
+changed, and what a human would have to do to unstick the loop — including, if
+the phase is drained, that closing its issue is what completes it.

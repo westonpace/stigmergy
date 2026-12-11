@@ -1,6 +1,6 @@
 ---
 name: stigmergy
-description: Run a long-lived, repo-driven agent loop — a "colony" — in which short-lived sessions take turns at a GitHub coordination repo and coordinate only through it (issues, labels, assignments, committed plan documents) rather than by talking to each other. Use when taking a turn at a coordination repo that has a COLONY.md, when running the dispatcher loop that asks "is there work?" and fires workers, when triaging, building or curating for such an effort, or when setting up a new colony.
+description: Run a long-lived, repo-driven agent loop — a "colony" — in which short-lived sessions take turns at a GitHub coordination repo and coordinate only through it (issues, labels, assignments, committed plan documents) rather than by talking to each other. Use when taking a turn at a coordination repo that has a COLONY.md, when work is organised into phases that complete one at a time, when running the dispatcher loop that asks "is there work?" and fires workers, when triaging, building or curating for such an effort, or when setting up a new colony.
 ---
 
 # Stigmergy
@@ -41,7 +41,10 @@ never leave state only in your own.
    waiting on you.
 4. **Check the loop-control issue for the `hold` label.** If it is there, stop
    immediately. Do not log, do not act.
-5. **Take exactly one role**, and do only that role's work.
+5. **Find the current phase**, if the colony runs in phases: the lowest-numbered
+   phase issue still open. It decides which part of the queue may be built.
+   See `references/phases.md`.
+6. **Take exactly one role**, and do only that role's work.
 
 ## Roles
 
@@ -49,9 +52,9 @@ An agent takes exactly one role per run, and the role decides what it may touch.
 
 | Role | Owns | Runs when |
 |---|---|---|
-| **Curator** | the plan, and the colony's half of every issue conversation | a human has answered a gate, or has commented and not been answered |
+| **Curator** | the plan, the phase boundaries, and the colony's half of every issue conversation | a human has answered a gate or commented and not been answered, or a phase has become current or run dry |
 | **Triage** | every open PR in the effort | a PR has an unresolved review thread or red CI |
-| **Builder** | new work | an unblocked, unassigned task exists and a PR slot is free |
+| **Builder** | new work | an unblocked, unassigned task in the current phase exists and a PR slot is free |
 
 When more than one role has work, take them in that order. A curated plan can
 invalidate work in flight, and triage frees the PR slots a builder needs, so
@@ -62,6 +65,29 @@ of each, and the boundaries between them are load-bearing: Triage owns every
 branch with an open PR, so a Builder never touches one; a Curator writes prose,
 never code, because a plan change and a code change are reviewed by different
 people and must not share a pull request.
+
+## Phases
+
+Work runs in **phases**, in order, and every task issue belongs to one. A phase
+is one open issue in the coordination repo labelled `phase`; the **current
+phase** is the lowest-numbered one still open; a phase completes when a **human
+closes that issue**.
+
+**Build only the current phase. Plan any phase.** Discovering a later-phase task
+while working an early one is normal: open the issue, label it with its phase,
+and leave it. Asking a human a question about a later phase is normal too, and
+the answer gets folded into the plan the moment it arrives. What waits for the
+phase is the code — no claim, no branch, no PR.
+
+When the current phase has no open task issues and no open PRs left, the colony
+does not declare it finished. It comments on the phase issue proposing
+completion — what landed, what was deferred, which exit criteria are met — and
+waits for a human to close the issue. Proposing is the colony's job; agreeing is
+not.
+
+A colony whose `COLONY.md` declares no phases skips all of this and treats every
+unblocked task as eligible. Read `references/phases.md` before acting on a phase
+in one that does.
 
 ## Claiming
 
@@ -89,6 +115,13 @@ Never work a task you have not claimed. Never hold more than one claim at a time
   is how they say the question is answered. Say so in every reply you leave
   under a gate; the human who asked a follow-up may not know the loop is waiting
   on the label rather than on them.
+- **Build only the current phase.** A task in a later phase may be written
+  down, questioned, gated, answered and planned for; it may not be claimed,
+  branched or turned into a PR, however ready it looks. A task with no phase
+  label at all may not be built either — placing it is Curator work.
+- **Never close a phase issue, and never reopen a closed one.** Closing it is
+  how a human says the phase is done, and a signature you can forge is not one.
+  The colony proposes completion and waits.
 - **A decision issue delivers prose, not code.** If an issue's job is to settle a
   question, finishing it means the plan documents changed. Take the Curator role.
 - **Smallest reviewable PR wins.** Past roughly 800 changed lines of
@@ -162,6 +195,7 @@ to stop the loop whichever shape it is running in.
 | File | Read it when |
 |---|---|
 | `references/roles.md` | before acting in any role |
+| `references/phases.md` | before building, proposing a phase complete, or placing new work in a phase |
 | `references/rex.md` | running the loop on rex — **read it first**, it owns the dispatcher's pass, firing a worker, and stopping |
 | `references/dispatcher.md` | running as a dispatcher in any shape: the decision procedure and the prompts |
 | `references/cloud-environment.md` | running inside a scheduled cloud routine instead — GraphQL is blocked there and `gh` porcelain fails with 403 |

@@ -30,8 +30,27 @@ effort.
 
 Read these at the start of every run:
 
-- `ROADMAP.md` — the architecture and the order the work happens in.
+- `ROADMAP.md` — the architecture, the phases, and the order the work happens in.
 - `DECISIONS.md` — what was decided, when, and what it ruled out.
+
+## Phases
+
+| | |
+|---|---|
+| Phases | yes — build only the current one; plan any of them |
+| Phase issues | one per phase, labelled `phase` and `phase:<n>`, titled `Phase <n>: <name>` |
+| Current phase | the lowest-numbered phase issue still open |
+| Completion | a human closes the phase issue; the colony only proposes |
+| Described in | `ROADMAP.md` — goal and exit criteria per phase |
+
+| Phase | Name | Issue |
+|---|---|---|
+| 1 | `<name>` | #`<n>` |
+| 2 | `<name>` | #`<n>` |
+
+A colony that does not run in phases replaces this whole section with one line —
+`Phases: no — every unblocked task is eligible.` — and drops the phase labels
+below.
 
 ## Labels
 
@@ -40,6 +59,8 @@ Read these at the start of every run:
 | `gate:human` | Blocked on a human: no claim, no branch, no PR. Still answer its comments. Never remove the label. |
 | `blocked` | Blocked on another issue. Name which one in the body. |
 | `hold` | On the loop-control issue only: stop the loop. |
+| `phase` | This issue *is* a phase. Open means live; a human closing it completes the phase. |
+| `phase:<n>` | Which phase this task belongs to. On the phase issue too, so it sorts. |
 | `<...>` | Effort-specific stage or kind labels. |
 
 ## Working in the target repo

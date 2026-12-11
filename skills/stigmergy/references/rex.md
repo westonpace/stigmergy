@@ -209,7 +209,8 @@ So the rule changes shape, not purpose. The log must still show a human that the
 loop is **alive and stalled** rather than dead. Append a line when:
 
 - a worker is fired, and again when it finishes — what it was for, how it ended;
-- the colony's state changes — a gate answered, a PR opened, a queue emptied;
+- the colony's state changes — a gate answered, a PR opened, a queue emptied, a
+  phase proposed complete, a phase closed and the next one opened;
 - the loop stops, for `hold` or for repeated failure; and
 - otherwise, **once per heartbeat interval** (`COLONY.md`, default six hours),
   what each check found, how long the colony has been idle, and the unchanged
@@ -255,13 +256,17 @@ the span, not just the moment:
 <!-- stigmergy:heartbeat -->
 **Idle since 2026-12-04 09:12Z** — 3d 4h, 412 passes, last checked 2026-12-07 13:20Z.
 
+**Phase 2 of 5** — *extract the index traits* (#7).
+
 Curator: no gate answered since #14, no comment waiting on a reply. Triage: 2
 open PRs, both green, no unresolved threads. Builder: queue empty but for #17
 and #22, both `gate:human`.
 
-Unchanged asks — in each case, remove `gate:human` once you have answered:
-- #17 — decide whether the v2 manifest keeps the legacy offset field.
-- #22 — confirm the benchmark box is free next week.
+Unchanged asks:
+- #17 — decide whether the v2 manifest keeps the legacy offset field, then
+  remove `gate:human`.
+- #22 — confirm the benchmark box is free next week, then remove `gate:human`.
+- #7 — nothing to close yet; phase 2 is still waiting on #17 and #22.
 ```
 
 This gives the rule its own invariant, which is what makes it safe: **the last

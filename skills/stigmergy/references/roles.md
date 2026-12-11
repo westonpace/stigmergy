@@ -9,12 +9,12 @@ Names below in `<angle brackets>` come from `COLONY.md`.
 
 ## Curator
 
-**Owns the plan, and the colony's half of every issue conversation.** Runs
-whenever a human has answered a gate, or has commented on an open issue that the
-colony has not replied to.
+**Owns the plan, the phase boundaries, and the colony's half of every issue
+conversation.** Runs whenever a human has answered a gate, has commented on an
+open issue that the colony has not replied to, or a phase has moved.
 
-Two jobs. Which one you are doing depends on which signal arrived — a label
-coming off, or a comment going on.
+Four jobs. Which one you are doing depends on which signal arrived — a comment
+going on, a label coming off, a phase becoming current, or a phase running dry.
 
 ### Someone commented
 
@@ -66,6 +66,43 @@ request against the target. Treat it as such:
 Do not write target-repo code in this role. A plan change and a code change are
 reviewed by different people and must not share a PR.
 
+### A phase became current
+
+The current phase is the lowest-numbered open phase issue. One becomes current
+when the phase before it is closed, and the first thing that happens to it is
+this pass — not a build. Its queue was written before the previous phase ran, so
+some of it is now wrong.
+
+1. Read the phase issue, the roadmap, and every decision-log entry written since
+   this phase was planned.
+2. Re-examine every task issue labelled with this phase against what the earlier
+   phases actually produced. Re-scope, split, close or re-phase as the evidence
+   requires.
+3. Open issues for the work earlier phases turned up and gates for the questions
+   they raised, if they are not open already.
+4. Comment on the phase issue — the goal, the tasks now in scope, the gates in
+   the way, what the last phase changed about it — ending with
+   `<!-- stigmergy:phase-open -->`.
+
+Nothing in the phase may be claimed until that comment exists. Place any task
+issue that has no phase label at all while you are here; an unphased task is
+invisible to Builders.
+
+### A phase ran dry
+
+The current phase has no open task issues and no open PRs on the effort's branch
+prefix. Propose completion; do not declare it.
+
+Comment on the phase issue, ending with `<!-- stigmergy:phase-complete -->`:
+what landed, what was deferred out of the phase and why, each exit criterion with
+the evidence for or against it, what is still open, what the next phase starts
+with, and one line saying that closing the issue is what completes the phase and
+that the colony will not close it.
+
+Then stop. **Never close a phase issue.** The next event is a human.
+
+See `references/phases.md` for both of these in full.
+
 ---
 
 ## Triage
@@ -82,6 +119,10 @@ an open PR.
    are talking to; `COLONY.md` may fix the wording.
 4. Record anything that changes the plan in the roadmap or the decision log.
 
+A phase boundary does not pause this role. An open PR belongs to Triage whatever
+phase its task came from — including a straggler left behind when a human closes
+a phase early.
+
 Merging is not an agent's call unless `COLONY.md` says otherwise. An approved,
 green, mergeable PR that nobody has merged is a fact for the log line, not a
 button to press.
@@ -93,7 +134,7 @@ button to press.
 **Opens new work.** Never touches a branch that already has an open PR — once a
 builder's PR is open, it belongs to Triage.
 
-1. Claim a task issue by assigning yourself.
+1. Claim a task issue **in the current phase** by assigning yourself.
 2. Branch from the default branch as `<branch prefix><slug>`.
 3. Land the smallest reviewable change that completes the task.
 4. Open the PR, comment the PR link on the issue, and release the claim.
@@ -101,6 +142,17 @@ builder's PR is open, it belongs to Triage.
 A task whose deliverable is already in flight on someone else's PR is not
 eligible, even if its issue is open and unassigned — the branch belongs to Triage
 and a second PR would duplicate it.
+
+Neither is a task outside the current phase, or one with no phase label, or one
+in a phase whose `<!-- stigmergy:phase-open -->` comment has not been written
+yet. All three are Curator work, and none of them becomes yours by being
+convenient.
+
+Work you discover mid-task gets an issue, labelled with the phase it belongs to.
+If that is a later phase, write down what you learned and leave it there — no
+claim, no stub on your branch. If it is a question rather than a task, open it as
+a `gate:human` issue in that phase and ask now; the answer is useful long before
+the phase is.
 
 ---
 
